@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0d10">
+<title>Xưởng AI</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0d10;--p1:#11161b;--p2:#1a2128;--ln:#2b3640;--tx:#d7e0e6;--mu:#7a8a96;--or:#ff7a1a;--cy:#39d0e0;--rd:#ff5252;--cut:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));--mono:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:16px/1.5 system-ui,Roboto,sans-serif;color:var(--tx);background:var(--bg) repeating-linear-gradient(0deg,transparent 0 23px,rgba(57,208,224,.04) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(57,208,224,.04) 23px 24px);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+header{background:var(--p1);border-bottom:1px solid var(--ln);position:relative;padding:10px 12px 12px;display:flex;align-items:center;gap:10px}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:repeating-linear-gradient(135deg,var(--or) 0 8px,#15191d 8px 16px)}
+.led{width:10px;height:10px;border-radius:50%;background:var(--cy);box-shadow:0 0 8px var(--cy);flex:none}
+.led.on{background:var(--or);box-shadow:0 0 10px var(--or);animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:.35}}
+header h1{margin:0;font:700 17px var(--mono);letter-spacing:.06em;flex:1;line-height:1.2}
+header h1 small{display:block;font:400 12px var(--mono);color:var(--mu);letter-spacing:0}
+button{font:600 14px var(--mono);color:var(--tx);background:var(--p2);border:1px solid var(--ln);padding:8px 12px;clip-path:var(--cut);cursor:pointer}
+button:active{background:var(--ln)}
+button.p{background:var(--or);color:#1b0e00;border-color:var(--or)}
+button.c{color:var(--cy);border-color:var(--cy)}
+button.d{color:var(--rd);border-color:var(--rd)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--cy);outline-offset:1px}
+#log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+.empty{margin:auto;text-align:center;color:var(--mu);max-width:300px;font:14px var(--mono)}
+.m{max-width:94%;align-self:flex-start;display:flex;gap:8px}
+.m.me{align-self:flex-end;flex-direction:row-reverse}
+.av{flex:none;width:34px;height:38px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-items:center;font:700 15px var(--mono);color:#081014}
+.w{min-width:0}
+.n{font:600 12px var(--mono);color:var(--mu);margin-bottom:2px;display:flex;gap:8px;align-items:center}
+.n b{color:var(--cc,var(--cy))}
+.n button{padding:1px 8px;font-size:11px;margin-left:auto}
+.b{background:var(--p1);border:1px solid var(--ln);border-left:3px solid var(--cc,var(--cy));padding:8px 12px;clip-path:var(--cut);overflow-wrap:anywhere}
+.m.me .b{border-left:1px solid var(--ln);border-right:3px solid var(--or);background:var(--p2)}
+.note{align-self:center;font:12px var(--mono);color:var(--cy);border:1px dashed var(--ln);padding:3px 10px;text-align:center}
+.note.err{color:var(--rd);border-color:var(--rd)}
+.code{margin:8px 0;border:1px solid var(--ln);background:#070a0c}
+.code .h{display:flex;gap:6px;align-items:center;padding:4px 6px 4px 10px;background:var(--p2);font:12px var(--mono);color:var(--or)}
+.code .h span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.code .h button{padding:3px 9px;font-size:12px}
+.code pre{margin:0;padding:10px;overflow-x:auto;font:13px/1.45 var(--mono);max-height:320px;color:#bfe9ef}
+.typ{align-self:flex-start;font:13px var(--mono);color:var(--or)}
+.typ i{display:inline-block;width:6px;height:12px;background:var(--or);margin-right:3px;animation:bl .6s steps(2) infinite}
+.typ i:nth-child(2){animation-delay:.2s}.typ i:nth-child(3){animation-delay:.4s}
+#bar{display:flex;gap:6px;overflow-x:auto;padding:6px 10px;background:var(--p1);border-top:1px solid var(--ln)}
+#bar button{flex:none;padding:5px 10px;font-size:12px}
+form{display:flex;gap:8px;padding:8px 10px;background:var(--p1)}
+#t{flex:1;resize:none;max-height:120px;border:1px solid var(--ln);border-bottom:2px solid var(--cy);background:var(--bg);color:var(--tx);padding:9px 12px;font:inherit}
+dialog{width:min(560px,94vw);max-height:90vh;border:1px solid var(--or);background:var(--p1);color:var(--tx);padding:14px;clip-path:var(--cut)}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog h2{font:700 15px var(--mono);margin:0 0 8px;color:var(--or)}
+label{display:block;font:12px var(--mono);color:var(--mu);margin:8px 0 2px}
+input,select,textarea.s{width:100%;border:1px solid var(--ln);background:var(--bg);color:var(--tx);padding:8px 10px;font:inherit}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chk{display:flex;gap:8px;align-items:center;font:14px var(--mono);color:var(--tx)}
+.chk input{width:auto}
+.menu{display:grid;gap:8px}
+#tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 10px;background:var(--p1);border-bottom:1px solid var(--ln)}#tabs button{flex:none;padding:5px 12px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <span class="led" id="led"></span>
+  <h1>XƯỞNG AI<small id="st">sẵn sàng</small></h1>
+  <button id="bm">Menu</button>
+  <button id="bs" class="p">Đội AI</button>
+</header>
+<div id="tabs"></div>
+<div id="log"></div>
+<div id="bar"></div>
+<form id="f">
+  <textarea id="t" rows="1" placeholder="Mô tả sản phẩm cần làm, hoặc @Tên để gọi riêng"></textarea>
+  <button class="p" id="go" type="submit">Gửi</button>
+</form>
+
+<dialog id="dg">
+  <h2>ĐỘI AI</h2>
+  <div class="chips" id="chips"></div>
+  <label>Tên</label><input id="fn" placeholder="VD: Coder">
+  <label>Vai trò (system prompt)</label><textarea id="fr" class="s" rows="3"></textarea>
+  <label>Loại API</label>
+  <select id="ft"><option value="openai">OpenAI-compatible (OpenAI, DeepSeek, OpenRouter, Groq...)</option><option value="anthropic">Anthropic</option></select>
+  <label>Địa chỉ API</label><input id="fu" placeholder="https://api.deepseek.com/v1">
+  <label>API key</label><input id="fk" type="password" autocomplete="off">
+  <label>Model</label><input id="fm" placeholder="deepseek-chat">
+  <label class="chk"><input type="checkbox" id="fo"> Điều phối viên</label>
+  <div class="row">
+    <button class="p" id="sv">Lưu AI</button>
+    <button id="nw">AI mới</button>
+    <button class="c" id="tc">Thử kết nối</button>
+    <button class="d" id="dl">Xoá AI</button>
+    <button id="pr">Thêm bộ vai mặc định</button>
+    <button id="cl">Đóng</button>
+  </div>
+</dialog>
+
+<dialog id="mn">
+  <h2>MENU</h2>
+  <label>Số bước tối đa mỗi lần điều phối</label><input id="mx" type="number" min="1" max="20">
+  <div class="menu" style="margin-top:10px">
+    <button id="m1">Lưu chat (.md)</button>
+    <button id="m2">Tải tất cả file code</button>
+    <button id="m3" class="c">Lưu tất cả vào thư mục dự án (cần server.py)</button>
+    <button id="m4">Xuất cấu hình đội AI</button>
+    <button id="m5">Nhập cấu hình đội AI</button>
+    <button id="m6" class="d">Xoá cuộc chat</button>
+    <button id="m7">Đóng</button>
+  </div>
+  <input type="file" id="imp" accept=".json" hidden>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+const KEY='ai-xuong-v2';
+let S={members:[],msgs:[],max:8,ch:'g'},RC='g',editId=null,busy=false,stop=false,work=null,step='',codes=[];
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('ai-team-chat-v1')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const hue=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 70% 62%)`};
+const orch=()=>S.members.find(m=>m.orch)||S.members[0];
+const workers=()=>S.members.filter(m=>m!==orch());
+const EXT={html:'html',css:'css',js:'js',javascript:'js',python:'py',py:'py',json:'json',kotlin:'kt',dart:'dart'};
+const PRESET=[
+ ['Điều phối','Điều phối viên: hiểu yêu cầu, chia việc, chọn AI làm tiếp theo và kết thúc khi sản phẩm đã đủ tốt.',1],
+ ['PM','Phân tích yêu cầu, liệt kê tính năng cần có và kế hoạch ngắn gọn theo từng bước.'],
+ ['Designer','Thiết kế UI/UX: bố cục, màu sắc, chữ, các màn hình và trạng thái; đưa ra CSS hoặc mô tả cụ thể.'],
+ ['Coder','Viết code hoàn chỉnh, chạy được, đúng theo kế hoạch và thiết kế đã thống nhất. Mỗi file ghi rõ tên.'],
+ ['Reviewer','Soát lỗi, bảo mật, độ dễ dùng trên điện thoại; chỉ ra chỗ sửa cụ thể.']
+];
+const TPL=[['Web','Tạo một website: '],['App','Tạo một app chạy trên điện thoại (web app một file HTML): '],['Sửa','Sửa sản phẩm vừa làm: ']];
+
+/* ---------- API ---------- */
+async function ask(m,sys,user){
+  const base=m.url.replace(/\/+$/,'');let r,j;
+  if(m.type==='anthropic'){
+    r=await fetch(base+'/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':m.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:m.model,max_tokens:4096,system:sys,messages:[{role:'user',content:user}]})});
+    j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);
+    return j.content.map(c=>c.text||'').join('');
+  }
+  r=await fetch(base+'/chat/completions',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+m.key},body:JSON.stringify({model:m.model,messages:[{role:'system',content:sys},{role:'user',content:user}]})});
+  j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);
+  return j.choices[0].message.content;
+}
+const transcript=()=>S.msgs.filter(x=>x.kind!=='err'&&(x.ch||'g')===RC).map(x=>`[${x.from}]: ${x.text}`).join('\n\n').slice(-30000);
+const hm=()=>new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+function push(from,text,kind){S.msgs.push({from,text,kind:kind||'',t:hm(),ch:RC});save();render()}
+
+/* ---------- luồng làm việc ---------- */
+async function speak(m,task){
+  work=m.name;ui();render();
+  const sys=`Bạn là ${m.name}. Vai trò: ${m.role}\n${RC==='g'?'Bạn ở trong nhóm chat gồm: '+S.members.map(x=>x.name).join(', ')+'.':'Bạn đang chat riêng 1-1 với người dùng.'} Chỉ làm đúng phần việc của vai trò mình, ngắn gọn. Khi viết code, đặt trong khối \`\`\` và ghi dòng đầu "// file: tên-file.đuôi". Trả lời bằng tiếng Việt.`;
+  const text=await ask(m,sys,`Cuộc trò chuyện:\n\n${transcript()}\n\n${task?'Việc được giao: '+task+'\n\n':''}Đến lượt bạn (${m.name}).`);
+  work=null;push(m.name,text.trim());
+}
+async function orchestrate(){
+  const o=orch(),ws=workers();
+  if(!ws.length){push('Hệ thống','Cần thêm ít nhất 1 AI làm việc ngoài Điều phối viên.','note');return}
+  const sys=`Bạn là Điều phối viên của nhóm AI tạo sản phẩm (code, thiết kế app/web). Thành viên:\n${ws.map(w=>`- ${w.name}: ${w.role}`).join('\n')}\nDựa trên cuộc trò chuyện, chọn bước tiếp theo. Chỉ trả về JSON: {"next":"Tên thành viên hoặc DONE","task":"việc cần làm","summary":"tổng kết ngắn nếu DONE"}`;
+  for(let i=0;i<S.max&&!stop;i++){
+    step=`${i+1}/${S.max}`;ui();
+    const raw=await ask(o,sys,`Cuộc trò chuyện:\n\n${transcript()}\n\nChọn bước tiếp theo.`);
+    let d;try{d=JSON.parse(raw.match(/\{[\s\S]*\}/)[0])}catch(e){push('Hệ thống','Điều phối viên trả lời sai định dạng, dừng lại.','err');return}
+    const w=ws.find(x=>x.name.toLowerCase()===String(d.next).toLowerCase());
+    if(!w){push(o.name,d.summary||'Hoàn thành.');return}
+    push('Hệ thống',`${o.name} giao việc cho ${w.name}: ${d.task||''}`,'note');
+    if(stop)return;
+    await speak(w,d.task);
+  }
+}
+async function run(fn){
+  if(busy){stop=true;$('#st').textContent='đang dừng...';return}
+  busy=true;stop=false;RC=S.ch;ui();
+  try{await fn()}catch(err){push('Lỗi',String(err.message||err),'err')}
+  busy=false;work=null;step='';ui();render();
+}
+function ui(){
+  $('#led').className='led'+(busy?' on':'');
+  $('#st').textContent=busy?(work?work+' đang xử lý':'điều phối '+step):`sẵn sàng · ${S.members.length} AI`;
+  $('#go').textContent=busy?'Dừng':'Gửi';
+}
+$('#f').onsubmit=e=>{
+  e.preventDefault();
+  if(busy){stop=true;return}
+  const text=$('#t').value.trim();if(!text)return;
+  if(!S.members.length){$('#dg').showModal();chips();return}
+  $('#t').value='';$('#t').style.height='auto';RC=S.ch;push('Bạn',text,'me');
+  const mt=S.members.find(m=>m.id===S.ch)||workers().find(m=>text.toLowerCase().includes('@'+m.name.toLowerCase()));
+  run(()=>mt?speak(mt,''):orchestrate());
+};
+
+/* ---------- hiển thị ---------- */
+function parseCode(t){
+  const out=[],re=/```(\w*)\n([\s\S]*?)```/g;let m;
+  while((m=re.exec(t))){const fm=m[2].match(/file:\s*([\w.\-\/]+)/),lang=m[1].toLowerCase();
+    out.push({code:m[2],lang,name:fm?fm[1].split('/').pop():'code.'+(EXT[lang]||'txt'),start:m.index,end:re.lastIndex})}
+  return out;
+}
+function body(t){
+  let o='',last=0;
+  for(const c of parseCode(t)){
+    o+=esc(t.slice(last,c.start)).replace(/\n/g,'<br>');
+    codes.push(c);const i=codes.length-1;
+    o+=`<div class="code"><div class="h"><span>${esc(c.name)}</span>${c.lang==='html'?`<button class="c" data-v="${i}">Xem thử</button>`:''}<button data-s="${i}">Lưu</button><button data-d="${i}">Tải</button></div><pre>${esc(c.code)}</pre></div>`;
+    last=c.end;
+  }
+  return o+esc(t.slice(last)).replace(/\n/g,'<br>');
+}
+function render(){
+  codes=[];
+  if(S.ch!=='g'&&!S.members.some(m=>m.id===S.ch))S.ch='g';
+  const vis=S.msgs.map((x,i)=>({x,i})).filter(o=>(o.x.ch||'g')===S.ch);
+  $('#log').innerHTML=(vis.length?vis.map(({x,i})=>{
+    if(x.kind==='note'||x.kind==='err')return`<div class="note ${x.kind==='err'?'err':''}">${esc(x.text)}</div>`;
+    const me=x.kind==='me',c=me?'var(--or)':hue(x.from);
+    return`<div class="m ${me?'me':''}" style="--cc:${c}"><div class="av" style="background:${c}">${esc(x.from[0]||'?')}</div><div class="w"><div class="n"><b>${esc(x.from)}</b>${x.t||''}<button data-c="${i}">Chép</button></div><div class="b">${body(x.text)}</div></div></div>`}).join(''):'<div class="empty">// CHƯA CÓ DỮ LIỆU<br>Mở "Đội AI" để thêm thành viên, rồi mô tả sản phẩm bạn muốn làm.</div>')
+   +(work&&RC===S.ch?`<div class="typ"><i></i><i></i><i></i> ${esc(work)} đang xử lý</div>`:'');
+  const l=$('#log');l.scrollTop=l.scrollHeight;
+  $('#bar').innerHTML=(S.ch!=='g'?[]:workers()).map(m=>`<button class="c" data-at="${esc(m.name)}">@${esc(m.name)}</button>`).join('')+TPL.map((x,i)=>`<button data-tp="${i}">${x[0]}</button>`).join('')+(S.ch==='g'&&S.msgs.length&&!busy?'<button class="p" data-go="1">Tiếp tục</button>':'');
+  $('#tabs').innerHTML=[{id:'g',name:'Nhóm'},...S.members].map(m=>`<button data-ch="${m.id}"${m.id===S.ch?' class="p"':''}>${esc(m.name)}</button>`).join('');
+  const dm=S.members.find(m=>m.id===S.ch);
+  $('#t').placeholder=dm?'Chat riêng với '+dm.name:'Mô tả sản phẩm cần làm, hoặc @Tên để gọi riêng';
+  ui();
+}
+const dl=(name,text,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;a.click()};
+function files(){const mp={};S.msgs.forEach(x=>parseCode(x.text||'').forEach(c=>{mp[c.name]=c.code}));return mp}
+async function srv(name,code){
+  const r=await fetch('/save',{method:'POST',headers:{'x-name':encodeURIComponent(name)},body:code});
+  if(!r.ok)throw new Error('server lỗi');
+}
+$('#log').onclick=async e=>{
+  const d=e.target.dataset;
+  if(d.c!==undefined){try{await navigator.clipboard.writeText(S.msgs[d.c].text);e.target.textContent='Đã chép'}catch(x){}}
+  if(d.v!==undefined)window.open(URL.createObjectURL(new Blob([codes[d.v].code],{type:'text/html'})));
+  if(d.d!==undefined)dl(codes[d.d].name,codes[d.d].code);
+  if(d.s!==undefined){try{await srv(codes[d.s].name,codes[d.s].code);e.target.textContent='Đã lưu'}catch(x){alert('Chưa chạy server.py. Xem hướng dẫn: cần mở app qua http://localhost:8080')}}
+};
+$('#bar').onclick=e=>{
+  const d=e.target.dataset;
+  if(d.at){$('#t').value+='@'+d.at+' ';$('#t').focus()}
+  if(d.tp){$('#t').value=TPL[d.tp][1];$('#t').focus()}
+  if(d.go)run(orchestrate);
+};
+$('#t').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px'};
+
+$('#tabs').onclick=e=>{const c=e.target.dataset.ch;if(c){S.ch=c;save();render()}};
+/* ---------- menu ---------- */
+$('#bm').onclick=()=>{$('#mx').value=S.max;$('#mn').showModal()};
+$('#m7').onclick=()=>{S.max=Math.max(1,Math.min(20,+$('#mx').value||8));save();$('#mn').close()};
+$('#m1').onclick=()=>dl('chat.md',S.msgs.map(x=>`**${x.from}** ${x.t||''}\n\n${x.text}`).join('\n\n---\n\n'));
+$('#m2').onclick=()=>Object.entries(files()).forEach(([n,c],i)=>setTimeout(()=>dl(n,c),i*400));
+$('#m3').onclick=async()=>{try{const f=Object.entries(files());for(const[n,c]of f)await srv(n,c);alert(`Đã lưu ${f.length} file vào thư mục output/`)}catch(x){alert('Chưa chạy server.py: mở app qua http://localhost:8080')}};
+$('#m4').onclick=()=>dl('doi-ai.json',JSON.stringify({members:S.members,max:S.max},null,1),'application/json');
+$('#m5').onclick=()=>$('#imp').click();
+$('#imp').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(Array.isArray(j.members)){S.members=j.members;S.max=j.max||8;save();render();alert('Đã nhập cấu hình')}}catch(x){alert('File không hợp lệ')}};
+$('#m6').onclick=()=>{if(confirm('Xoá toàn bộ cuộc chat?')){S.msgs=[];save();render();$('#mn').close()}};
+
+/* ---------- đội AI ---------- */
+function load(m){editId=m?m.id:null;$('#fn').value=m?.name||'';$('#fr').value=m?.role||'';$('#ft').value=m?.type||$('#ft').value;$('#fu').value=m?.url||$('#fu').value;$('#fk').value=m?.key||$('#fk').value;$('#fm').value=m?.model||$('#fm').value;$('#fo').checked=!!m?.orch}
+function chips(){$('#chips').innerHTML=S.members.map(m=>`<button data-id="${m.id}"${m.id===editId?' class="p"':''}>${esc(m.name)}${m.orch?' ★':''}</button>`).join('')||'<span style="color:var(--mu);font:13px var(--mono)">Chưa có AI nào.</span>'}
+const cur=()=>({name:$('#fn').value.trim(),role:$('#fr').value.trim(),type:$('#ft').value,url:$('#fu').value.trim()||($('#ft').value==='anthropic'?'https://api.anthropic.com':''),key:$('#fk').value.trim(),model:$('#fm').value.trim(),orch:$('#fo').checked});
+$('#bs').onclick=()=>{$('#dg').showModal();chips()};
+$('#cl').onclick=()=>{$('#dg').close();render()};
+$('#chips').onclick=e=>{const id=e.target.dataset.id;if(id){load(S.members.find(m=>m.id===id));chips()}};
+$('#nw').onclick=()=>{editId=null;$('#fn').value='';$('#fr').value='';$('#fo').checked=false;chips()};
+$('#sv').onclick=()=>{
+  const c=cur();if(!c.name||!c.url||!c.model){alert('Cần nhập Tên, Địa chỉ API và Model.');return}
+  if(c.orch)S.members.forEach(m=>m.orch=false);
+  if(editId)Object.assign(S.members.find(m=>m.id===editId),c);else{c.id=String(Date.now());S.members.push(c);editId=c.id}
+  save();chips();render();
+};
+$('#tc').onclick=async e=>{
+  const c=cur(),b=e.target;if(!c.url||!c.model||!c.key){alert('Điền Địa chỉ, Key, Model trước.');return}
+  b.textContent='Đang thử...';
+  try{const r=await ask(c,'Trả lời đúng 1 từ.','Nói "OK"');b.textContent='Kết nối tốt';alert('Phản hồi: '+r.slice(0,80))}catch(x){b.textContent='Thử kết nối';alert('Lỗi: '+x.message)}
+  setTimeout(()=>b.textContent='Thử kết nối',2500);
+};
+$('#dl').onclick=()=>{if(editId&&confirm('Xoá AI này?')){S.members=S.members.filter(m=>m.id!==editId);editId=null;save();chips();render()}};
+$('#pr').onclick=()=>{
+  const c=cur();if(!c.url||!c.model||!c.key){alert('Điền Loại API, Địa chỉ, Key, Model ở form trước: cả bộ sẽ dùng chung cấu hình này.');return}
+  PRESET.forEach(([name,role,o],i)=>{if(!S.members.some(m=>m.name===name))S.members.push({id:String(Date.now()+i),name,role,type:c.type,url:c.url,key:c.key,model:c.model,orch:!!o})});
+  save();chips();render();
+};
+render();
+</script>
+</body>
+</html>
